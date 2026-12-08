@@ -1,0 +1,16 @@
+{
+  "name": "WORLDS Game 777 - Abomination Maze",
+  "short_name": "Abom Maze",
+  "description": "Endless pixel-art maze chase from the WORLDS game. Works offline.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a0d14",
+  "theme_color": "#0a0d14",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}

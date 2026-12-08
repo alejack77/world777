@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://alejack77.github.io/world777/sitemap.xml
