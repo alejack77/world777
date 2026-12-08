@@ -1,11 +1,28 @@
 import base64, os, zipfile, hashlib, random
 from PIL import Image, ImageDraw, ImageFont
 R=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.dirname(R)
-def b64(p): return base64.b64encode(open(os.path.join(R,p),'rb').read()).decode()
-html=open(os.path.join(R,'game.html')).read().replace('__SPRA__',b64('abom_front_2rows.png')).replace('__SPRP__',b64('abom_p2_v116_2rows.png'))
+import json
+def rd(p): return open(os.path.join(R,p)).read()
+def lines(p,a,b=None):  # 1-based inclusive line range of an original WORLDS file
+    L=rd(p).split('\n'); return '\n'.join(L[a-1:(b if b else len(L))])
+assets={}
+for n in ['doom_misc','doom_weap','lab_face','lab_creature','b_abomination','abom_front','abom_p2_v116','knight']:
+    assets[n]='data:image/png;base64,'+base64.b64encode(open(os.path.join(R,'assets',n+'.png'),'rb').read()).decode()
+parts=[rd('shim_head.js').replace('__ASSETS__',json.dumps(assets)),
+  '// ===== WORLDS mc/lab3d.js (unchanged) =====', rd('orig/lab3d.js'),
+  '// ===== WORLDS mc/doom.js (unchanged) =====', rd('orig/doom.js'),
+  '// ===== WORLDS mc/v10b.js lines 1-49 (unchanged) =====', lines('orig/v10b.js',1,49),
+  '// ===== WORLDS mc/keyseed.js lines 1-5 and 19-51 (unchanged) =====', lines('orig/keyseed.js',1,5), lines('orig/keyseed.js',19,51),
+  '// ===== WORLDS mc/labv20.js lines 1-193 and 227-230 (unchanged) =====', lines('orig/labv20.js',1,193), lines('orig/labv20.js',227,230),
+  '// ===== WORLDS mc/abom117_theme.js (unchanged) =====', rd('orig/abom117_theme.js'),
+  '// ===== WORLDS mc/abom116.js (unchanged) =====', rd('orig/abom116.js'),
+  rd('main.js')]
+js='\n'.join(parts)
+open(os.path.join(R,'game_bundle.js'),'w').write(js)
+html=rd('page_head.html')+js+rd('page_tail.html')
 open(os.path.join(OUT,'index.html'),'w').write(html)
 # art
-sheet=Image.open(os.path.join(R,'abom_front_2rows.png')).convert('RGBA'); frame=sheet.crop((0,0,128,128))
+sheet=Image.open(os.path.join(R,'assets','abom_front.png')).convert('RGBA'); frame=sheet.crop((0,0,128,128))
 def bg(w,h,seed=7):
     im=Image.new('RGB',(w,h),(10,13,20)); d=ImageDraw.Draw(im); t=max(16,w//16); rnd=random.Random(seed)
     for y in range(0,h,t):
